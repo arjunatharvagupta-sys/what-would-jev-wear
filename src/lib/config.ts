@@ -29,7 +29,10 @@ export function getConfig(): TypeSafeConfig {
   const apiKey = injected?.apiKey || envApiKey || "";
   const model = injected?.model ?? "jev-latest";
 
-  if (!apiKey) {
+  // Only local development needs a key in the browser. A deployed build sends no
+  // Authorization header at all; the same-origin /ask proxy injects it server-side
+  // (see src/lib/typesafe.ts), so an empty key is the correct deployed state.
+  if (!apiKey && isLocal) {
     throw new Error(
       "Missing TypeSafe API key. Set VITE_TYPESAFE_API_KEY in a .env file, or inject window.__TYPESAFE_CONFIG__ before the bundle loads.",
     );

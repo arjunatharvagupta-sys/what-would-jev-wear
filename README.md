@@ -29,7 +29,8 @@ The app always POSTs to the relative `/ask` route:
   `src/lib/config.ts` in this order: `window.__TYPESAFE_CONFIG__.apiKey`, then
   `VITE_TYPESAFE_API_KEY`. Put your key in `.env` as
   `VITE_TYPESAFE_API_KEY=apikey_...` and dev is live.
-- **here.now** — `.herenow/proxy.json` (published with the site) forwards `/ask`
+- **here.now** — the site's `.herenow/proxy.json` (configured in here.now, not
+  stored in this repo) forwards `/ask`
   to `api.typesafe.ai/v1/systemone` and injects
   `Authorization: Bearer ${TYPESAFE_API_KEY}` **server-side** from your here.now
   Variables. The browser sends no auth header and never sees the key; TypeSafe's
@@ -42,14 +43,14 @@ build reads the key at runtime from the sources above.
 ## Deploy to here.now
 
 ```bash
-npm run build      # outputs dist/, including .herenow/proxy.json
-zip -r what-would-jev-wear.zip .   # from inside dist/
+npm run build      # typecheck + production bundle into dist/
 ```
 
-Publish the zip's contents with `index.html` at the site root, **preserving the
-hidden `.herenow/` folder**, and publish as an authenticated/owned site (here.now
-disables proxy routes on anonymous sites). The `/ask` route is rate-limited to
-20 requests/hour/IP by the manifest.
+Publish `dist/` with `index.html` at the site root, as an authenticated/owned
+site — here.now disables proxy routes on anonymous sites. The `/ask` → TypeSafe
+route is configured in the site's here.now settings (a `.herenow/proxy.json`
+manifest that is not kept in this repo), and `TYPESAFE_API_KEY` belongs in the
+site's here.now **Variables** so the proxy can attach it server-side.
 
 For other hosts: Netlify/Vercel/Cloudflare can use `public/_redirects` and
 `vercel.json`, which map `/api/* → https://api.typesafe.ai/*`. Any host without
