@@ -27,8 +27,8 @@ The app always POSTs to the relative `/ask` route:
 - **Development** — Vite's dev proxy forwards `/ask` to TypeSafe, forwarding the
   browser's own `Authorization` header. The key is resolved in
   `src/lib/config.ts` in this order: `window.__TYPESAFE_CONFIG__.apiKey`, then
-  `VITE_TYPESAFE_API_KEY`. Put your key in `.env` as
-  `VITE_TYPESAFE_API_KEY=apikey_...` and dev is live.
+  `VITE_TYPESAFE_API_KEY`. Copy `.env.example` to `.env` and replace the
+  `apikey_YOUR_KEY_HERE` placeholder with your own key; dev is live from there.
 - **here.now** — the site's `.herenow/proxy.json` (configured in here.now, not
   stored in this repo) forwards `/ask`
   to `api.typesafe.ai/v1/systemone` and injects
