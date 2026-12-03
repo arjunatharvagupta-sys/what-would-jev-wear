@@ -23,15 +23,16 @@ declare global {
 
 const envApiKey = (import.meta.env.VITE_TYPESAFE_API_KEY as string | undefined) ?? "";
 
-// The value shipped in .env.example. Treated as "no key", so copying the example
-// file without editing it still gives a clear error instead of a rejected request.
-const PLACEHOLDER_KEY = "apikey_YOUR_KEY_HERE";
+// Values that read as placeholders rather than keys (see .env.example). Anything
+// matching is treated as "no key", so copying the example file without editing it
+// gives a clear error instead of sending the placeholder as a bearer token.
+const PLACEHOLDER_PATTERN = /^(apikey_)?YOUR[_-]|^PASTE-|^sk-or-v1-REPLACE/i;
 
 export function getConfig(): TypeSafeConfig {
   const injected = typeof window !== "undefined" ? window.__TYPESAFE_CONFIG__ : undefined;
   const isLocal = typeof location !== "undefined" && ["localhost", "127.0.0.1"].includes(location.hostname);
   const rawKey = (injected?.apiKey || envApiKey || "").trim();
-  const apiKey = rawKey === PLACEHOLDER_KEY ? "" : rawKey;
+  const apiKey = PLACEHOLDER_PATTERN.test(rawKey) ? "" : rawKey;
   const model = injected?.model ?? "jev-latest";
 
   // Only local development needs a key in the browser. A deployed build sends no
