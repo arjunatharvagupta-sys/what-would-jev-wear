@@ -27,8 +27,8 @@ The app always POSTs to the relative `/ask` route:
 - **Development** — Vite's dev proxy forwards `/ask` to TypeSafe, forwarding the
   browser's own `Authorization` header. The key is resolved in
   `src/lib/config.ts` in this order: `window.__TYPESAFE_CONFIG__.apiKey`, then
-  `VITE_TYPESAFE_API_KEY`, then `HARDCODED_API_KEY` at the top of `config.ts`.
-  Paste your key into `HARDCODED_API_KEY` (or use 1/2) and dev is live.
+  `VITE_TYPESAFE_API_KEY`. Put your key in `.env` as
+  `VITE_TYPESAFE_API_KEY=apikey_...` and dev is live.
 - **here.now** — `.herenow/proxy.json` (published with the site) forwards `/ask`
   to `api.typesafe.ai/v1/systemone` and injects
   `Authorization: Bearer ${TYPESAFE_API_KEY}` **server-side** from your here.now
@@ -36,9 +36,8 @@ The app always POSTs to the relative `/ask` route:
   CORS allowlist never comes into play. Set `TYPESAFE_API_KEY` in your here.now
   Variables once and every deploy just works.
 
-Note: the local dev key still ships inside the static bundle (deliberate, per
-the original design), but it is **not used** on here.now — the proxy's
-server-side variable is.
+No key is committed to this repo. `.env` is ignored by git, and the browser
+build reads the key at runtime from the sources above.
 
 ## Deploy to here.now
 

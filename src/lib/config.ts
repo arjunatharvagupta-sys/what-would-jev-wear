@@ -3,7 +3,7 @@
  *
  * The client always POSTs to the relative `/ask` route:
  *   - Development: Vite's dev proxy (vite.config.ts) forwards /ask to TypeSafe,
- *     forwarding the browser's own Authorization header (the hardcoded key).
+ *     forwarding the browser's own Authorization header (from VITE_TYPESAFE_API_KEY).
  *   - here.now:    the site's `.herenow/proxy.json` forwards /ask to TypeSafe and
  *                  injects `Authorization: Bearer ${TYPESAFE_API_KEY}` server-side,
  *                  so the key never has to ship to visitors (no browser auth header
@@ -12,7 +12,6 @@
  * Order for the local key (unused on here.now):
  *   1. window.__TYPESAFE_CONFIG__.apiKey
  *   2. import.meta.env.VITE_TYPESAFE_API_KEY
- *   3. HARDCODED_API_KEY below
  */
 import type { TypeSafeConfig } from "./typesafe";
 
@@ -22,20 +21,17 @@ declare global {
   }
 }
 
-/** ⬇︎ PASTE YOUR TYPESAFE API KEY HERE (used in local dev only) ⬇︎ */
-const HARDCODED_API_KEY = "apikey_2174522aececf4914eb28c999e0af3ad0288_dcacc64da4ca07026dafb14522dbcc5e913a538bf548d6220f6ea007de08e587";
-
 const envApiKey = (import.meta.env.VITE_TYPESAFE_API_KEY as string | undefined) ?? "";
 
 export function getConfig(): TypeSafeConfig {
   const injected = typeof window !== "undefined" ? window.__TYPESAFE_CONFIG__ : undefined;
   const isLocal = typeof location !== "undefined" && ["localhost", "127.0.0.1"].includes(location.hostname);
-  const apiKey = injected?.apiKey || envApiKey || HARDCODED_API_KEY || "";
+  const apiKey = injected?.apiKey || envApiKey || "";
   const model = injected?.model ?? "jev-latest";
 
   if (!apiKey) {
     throw new Error(
-      "Missing TypeSafe API key. Paste it into src/lib/config.ts (HARDCODED_API_KEY), set VITE_TYPESAFE_API_KEY, or inject window.__TYPESAFE_CONFIG__ before the bundle loads.",
+      "Missing TypeSafe API key. Set VITE_TYPESAFE_API_KEY in a .env file, or inject window.__TYPESAFE_CONFIG__ before the bundle loads.",
     );
   }
 
